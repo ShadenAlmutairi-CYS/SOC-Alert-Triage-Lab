@@ -28,11 +28,13 @@ I created a standard account called `labtest`, then ran `runas /user:labtest cmd
 
 ```
 index=main source="WinEventLog:Security" EventCode=4625
-| rex "(?s)Account For Which Logon Failed:.*?Account Name:\s+(?<TargetUser>\S+)"
+| rex "(?s)Account For Which Logon Failed:.*?Account Name:\s+(?<TargetUser>[^\r\n]+)"
 | bin _time span=5m
 | stats count by _time TargetUser
 | where count>=5
 ```
+
+Tuning note: the first version used `\S+`, which cut account names at the first space. Changed it to `[^\r\n]+`.
 
 It looks for 5 or more failed logons on the same account within 5 minutes. The alert runs every 5 minutes (`*/5 * * * *`) over the last 5 minutes.
 
